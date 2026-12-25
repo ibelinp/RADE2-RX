@@ -7,19 +7,19 @@
 **RADE2-RX listens to that same signal, and gets more out of it.** Nobody has to change anything at the transmitting end. If someone is on the air with RADE V2, this receives them.
 
 > [!NOTE]
-> **Work in progress.** The network is still learning, so the numbers below will change. The receiver, in plain C, and its trained weights will be published here when it is ready.
+> **Work in progress.** These are the results of the first finished version of the network. A longer training is under way, so the numbers may still change. The receiver, in plain C, and its trained weights will be published here when it is ready.
 
 ## What does it do better?
 
 - **It hangs on to weak signals.** The published receiver lets go at about -7 dB. This one holds on to about -10 dB.
-- **It copes with echoes.** HF signals often arrive twice, a few thousandths of a second apart. With echoes 4 ms apart, a speech recognizer gets 72% of the words wrong with the published receiver, and 15% with this one.
+- **It copes with echoes.** HF signals often arrive twice, a few thousandths of a second apart. With echoes 4 ms apart, a speech recognizer gets 72% of the words wrong with the published receiver, and 17% with this one.
 - **You don't have to tune exactly.** Up to 150 Hz off is fine. The published receiver needs you within about 30 Hz.
 - **It removes whistles.** A steady carrier on top of the signal is found and taken out.
 - **It makes the voice itself.** One small neural network goes straight from radio signal to sound.
 
 On a strong, clean signal the two are equally easy to understand.
 
-In a first blind test, with the network not finished, I preferred this receiver on 7 of 8 signals. That's one listener, and I made it, so take it for what it is.
+I compared the two in blind tests, not knowing which was which. This version sounded more natural and was easier to understand on **all 8 signals**; a version from halfway through its training won on 7 of 8. That's one listener, and I made it, so take it for what it is.
 
 ## What does the signal look like?
 
@@ -68,7 +68,7 @@ Both receivers got exactly the same audio, from RADE V2's own transmitter over a
 ![Speech lost on weak signals with fading](plots/fading.png)
 ![Speech lost with echoes](plots/echo.png)
 
-Echoes up to 4 ms cost almost nothing. Beyond 5 ms neither receiver does well, and at 6 ms the published one loses less.
+Echoes up to 4 ms cost almost nothing. Beyond 5 ms neither receiver does well, and at 6 ms this one is no better than the published one.
 
 ![Speech lost when off tune](plots/tuning.png)
 
@@ -85,17 +85,17 @@ A speech recognizer (Whisper small.en) writes down what comes out of each receiv
 
 | Signal | Published receiver | This receiver | Difference, ± standard error |
 |---|---|---|---|
-| 20 dB | 2.4% | 2.6% | 0.1 ± 0.7 |
-| 0 dB | 8.9% | 6.9% | -2.0 ± 1.6 |
-| -4 dB | 20.9% | 14.5% | -6.4 ± 2.3 |
-| -6 dB | 34.3% | 26.9% | -7.3 ± 4.0 |
-| -8 dB | 94.7% | 46.9% | -47.8 ± 5.1 |
-| 3 dB, fading | 15.5% | 8.3% | -7.2 ± 3.4 |
-| 0 dB, fading | 17.3% | 16.0% | -1.3 ± 1.9 |
-| -3 dB, fading | 36.0% | 32.8% | -3.2 ± 3.6 |
-| 12 dB, echoes 4 ms apart | 72.1% | 14.9% | -57.2 ± 4.1 |
+| 20 dB | 2.4% | 3.0% | 0.6 ± 0.8 |
+| 0 dB | 8.9% | 7.8% | -1.1 ± 2.1 |
+| -4 dB | 20.9% | 15.6% | -5.2 ± 2.6 |
+| -6 dB | 34.3% | 29.2% | -5.1 ± 2.4 |
+| -8 dB | 94.7% | 53.1% | -41.6 ± 5.5 |
+| 3 dB, fading | 15.5% | 11.8% | -3.7 ± 2.5 |
+| 0 dB, fading | 17.3% | 15.4% | -1.9 ± 3.6 |
+| -3 dB, fading | 36.0% | 33.9% | -2.1 ± 3.6 |
+| 12 dB, echoes 4 ms apart | 72.1% | 16.8% | -55.3 ± 5.0 |
 
-A difference smaller than about twice its error may be chance. Fading is 1 Hz, with two paths 2 ms apart. Network at 30,000 of 40,000 training steps.
+A difference smaller than about twice its error may be chance. Fading is 1 Hz, with two paths 2 ms apart.
 
 </details>
 
@@ -105,7 +105,6 @@ A difference smaller than about twice its error may be chance. Fading is 1 Hz, w
 <br>
 
 - Signal to noise is measured in 3 kHz.
-- The plots are from an early version of the network, at 9,000 of 40,000 training steps.
 - "Speech lost" counts loud speech that comes out more than 15 dB too quiet, or not at all. It doesn't say how natural it sounds.
 - A carrier about as strong as the signal, exactly on one of RADE V2's own lines, takes several seconds to find.
 - The network has 4.9 million weights.
