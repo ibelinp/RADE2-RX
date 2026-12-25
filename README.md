@@ -1,53 +1,87 @@
-![RADE2-RX: a received RADE V2 signal, and the speech this receiver makes of it](plots/hero.png)
+<p align="center"><img src="plots/banner.png" alt="RADE2-RX: a new receiver for RADE V2, digital voice for HF radio. 14 carriers in, one voice out."></p>
 
-# RADE2-RX
+<p align="center">by Pieter Ibelings, N4IP</p>
 
-A new receiver for [RADE V2](https://github.com/drowe67/radae), the digital voice mode for HF radio. It works with every RADE V2 transmitter already on the air.
+[RADE V2](https://github.com/drowe67/radae) sends your voice over HF radio with a neural network, in less than 1 kHz. It's a clever signal, and people are already using it.
 
-> **Work in progress.** The network is still in training. The numbers and plots are from an unfinished one and will change. The code and the weights are not here yet; they will follow, open source.
+**RADE2-RX listens to that same signal, and gets more out of it.** Nobody has to change anything at the transmitting end. If someone is on the air with RADE V2, this receives them.
 
-## Goals
+> [!NOTE]
+> **Work in progress.** The network is still learning, so the numbers below will change. The receiver, in plain C, and its trained weights will be published here when it is ready.
 
-1. **Leave the signal alone.** The transmitter, its encoder and its weights stay exactly as published. Only what happens after the antenna is new.
-2. **Work on weaker signals, or sound better.** Every change has to gain one without losing the other.
-3. **Do without FARGAN, if possible.** RADE V2's own receiver turns the signal into speech features, and the FARGAN vocoder turns those into sound. Here one network makes the speech directly from the received carriers.
-4. **Plain C.** No Opus, no libraries, a few percent of one processor core.
+## What does it do better?
 
-## What is different
+- **It hangs on to weak signals.** The published receiver lets go at about -7 dB. This one holds on to about -10 dB.
+- **It copes with echoes.** HF signals often arrive twice, a few thousandths of a second apart. With echoes 4 ms apart, a speech recognizer gets 72% of the words wrong with the published receiver, and 15% with this one.
+- **You don't have to tune exactly.** Up to 150 Hz off is fine. The published receiver needs you within about 30 Hz.
+- **It removes whistles.** A steady carrier on top of the signal is found and taken out.
+- **It makes the voice itself.** One small neural network goes straight from radio signal to sound.
 
-| | Published receiver | This receiver |
-|---|---|---|
-| From carriers to speech | decoder, speech features, FARGAN | one network, straight to the waveform |
-| Weak signals | lets go at about -7 dB | holds on to about -10 dB |
-| Tuning | within 31 Hz | within 150 Hz |
-| Echoes | one window per symbol | two windows, early and late |
-| Steady carriers in the band | none | automatic notch |
-| Needs | Opus | nothing but the C math library |
-| Delay | | about 100 ms more |
+On a strong, clean signal the two are equally easy to understand.
 
-Signal to noise is in 3 kHz throughout.
+In a first blind test, with the network not finished, I preferred this receiver on 7 of 8 signals. That's one listener, and I made it, so take it for what it is.
 
-## Measurements
+## What does the signal look like?
 
-Both receivers get the same audio, from RADE V2's published transmitter through a simulated HF channel. "Speech lost" is the part of the loud speech that comes out more than 15 dB too weak, or not at all. It says whether speech gets through, not how natural it sounds.
+![Three pictures of the same two seconds: the 14 carriers as sent, as received, and the voice that comes out](plots/signal.png)
 
-![Speech lost against signal to noise](plots/noise.png)
-![Speech lost against signal to noise, with fading](plots/fading.png)
-![Speech lost against the delay between two paths](plots/echo.png)
+RADE V2 is 14 tones side by side, and each one changes 50 times a second. How strong each tone is, and its phase, carry the voice. There are no ones and zeros in it, so a bad signal sounds rough before it is gone.
 
-Echoes up to 4 ms cost almost nothing. Beyond 5 ms, longer than the prefix, neither receiver does well, and at 6 ms the published one loses less.
+On the way, the ionosphere does what it likes with it. Some tones fade, echoes arrive late, and noise covers the rest. The receiver has to work out what was said from what is left.
 
-![Speech lost against tuning error](plots/tuning.png)
+## How does it work?
 
-Where the published receiver shows 24 to 34%, it has locked on to the wrong carriers: sound comes out, but it is garbled.
+```mermaid
+flowchart LR
+    A([Radio]) --> B[Take out<br>whistles] --> C[Find the signal<br>and tune to it] --> D[Read the<br>14 carriers, twice] --> E[Neural<br>network] --> F([Voice])
+    style A fill:#fad65a,stroke:#0a1a26,color:#0a1a26
+    style F fill:#fad65a,stroke:#0a1a26,color:#0a1a26
+    style E fill:#0e5160,stroke:#0a1a26,color:#ffffff
+    style B fill:#d9f2ee,stroke:#0a1a26,color:#0a1a26
+    style C fill:#d9f2ee,stroke:#0a1a26,color:#0a1a26
+    style D fill:#d9f2ee,stroke:#0a1a26,color:#0a1a26
+```
 
-![Speech lost against the strength of a steady carrier](plots/carrier.png)
+- **It looks longer before giving up.** Average over two seconds instead of half a second, and a weak signal still stands out of the noise.
+- **It reads every symbol twice,** a little early and a little late. An echo usually spoils only one of the two, and the network learns which one to trust.
+- **It remembers.** The network looks back over the last four seconds, which helps it through short fades.
+- **It builds a voice like a voice:** a pitch with its overtones, plus breath.
 
-The carrier starts three seconds into the transmission. One about as strong as the signal that falls exactly on one of RADE's own lines takes the notch several seconds to find.
+The published receiver does the last part in two steps: one network recovers a description of the speech, and a second one, called FARGAN, turns that into sound. Here a single network does it all.
 
-### Words understood
+It takes about 3% of one processor core on an Apple M5 Max, and needs no other software. The price is delay: the voice comes out about a tenth of a second later.
 
-A speech recognizer (Whisper small.en) writes down what comes out of each receiver. This is the share of words that differ from what it writes down from the original speech: 24 English sentences, by speakers the network never heard, through the same simulated channel for both. Other speech goes first, so both receivers have had time to lock.
+## The goals
+
+1. **Leave the signal alone.** Every RADE V2 transmitter must keep working, unchanged.
+2. **Weaker signals or better sound.** Every change has to improve one without hurting the other.
+3. **One network from signal to voice,** without FARGAN.
+4. **Plain C, no dependencies,** so it is easy to build into other programs.
+
+## The measurements
+
+Both receivers got exactly the same audio, from RADE V2's own transmitter over a simulated HF channel. Recordings from the air are still to come.
+
+"Speech lost" is speech that doesn't come out, or comes out far too quiet. Lower is better.
+
+![Speech lost on weak signals](plots/noise.png)
+![Speech lost on weak signals with fading](plots/fading.png)
+![Speech lost with echoes](plots/echo.png)
+
+Echoes up to 4 ms cost almost nothing. Beyond 5 ms neither receiver does well, and at 6 ms the published one loses less.
+
+![Speech lost when off tune](plots/tuning.png)
+
+Where the published receiver shows 24 to 34%, it has locked on in the wrong place: sound comes out, but it is garbled.
+
+![Speech lost with a steady carrier in the band](plots/carrier.png)
+
+<details>
+<summary><b>How many words get through?</b> The full table</summary>
+
+<br>
+
+A speech recognizer (Whisper small.en) writes down what comes out of each receiver, and that is compared with what it writes down from the original: 24 English sentences, by speakers the network never heard. This is the share of words it gets wrong, so lower is better.
 
 | Signal | Published receiver | This receiver | Difference, ± standard error |
 |---|---|---|---|
@@ -56,27 +90,30 @@ A speech recognizer (Whisper small.en) writes down what comes out of each receiv
 | -4 dB | 20.9% | 14.5% | -6.4 ± 2.3 |
 | -6 dB | 34.3% | 26.9% | -7.3 ± 4.0 |
 | -8 dB | 94.7% | 46.9% | -47.8 ± 5.1 |
-| 3 dB, fading 1 Hz, paths 2 ms apart | 15.5% | 8.3% | -7.2 ± 3.4 |
-| 0 dB, fading 1 Hz, paths 2 ms apart | 17.3% | 16.0% | -1.3 ± 1.9 |
-| -3 dB, fading 1 Hz, paths 2 ms apart | 36.0% | 32.8% | -3.2 ± 3.6 |
-| 12 dB, fading 1 Hz, paths 4 ms apart | 72.1% | 14.9% | -57.2 ± 4.1 |
+| 3 dB, fading | 15.5% | 8.3% | -7.2 ± 3.4 |
+| 0 dB, fading | 17.3% | 16.0% | -1.3 ± 1.9 |
+| -3 dB, fading | 36.0% | 32.8% | -3.2 ± 3.6 |
+| 12 dB, echoes 4 ms apart | 72.1% | 14.9% | -57.2 ± 4.1 |
 
-On strong signals the two are level. The large gains are at -8 dB, where the published receiver mostly loses the signal, and with echoes 4 ms apart. A difference smaller than about twice its standard error may be chance. (Network at 30,000 of 40,000 training steps.)
+A difference smaller than about twice its error may be chance. Fading is 1 Hz, with two paths 2 ms apart. Network at 30,000 of 40,000 training steps.
 
-The channel is simulated: tests with recordings from the air are still to come.
+</details>
 
-## How it works
+<details>
+<summary><b>The small print</b></summary>
 
-```
-8 kHz audio -> notch -> find signal, timing, tuning -> 14 carriers, two windows -> network -> 16 kHz speech
-```
+<br>
 
-A RADE V2 symbol has a 4 ms prefix, a copy of its end. An echo spoils the start of the symbol, so the published receiver has to choose where to look. This one looks twice, early and late in the prefix, and gives the network both, with five measures of how good the signal is.
+- Signal to noise is measured in 3 kHz.
+- The plots are from an early version of the network, at 9,000 of 40,000 training steps.
+- "Speech lost" counts loud speech that comes out more than 15 dB too quiet, or not at all. It doesn't say how natural it sounds.
+- A carrier about as strong as the signal, exactly on one of RADE V2's own lines, takes several seconds to find.
+- The network has 4.9 million weights.
 
-The network has 4.9 million weights. It looks back over 4 seconds with attention, and makes the voice from a pitch and its harmonics plus shaped noise, 100 times a second.
+</details>
 
-To hold on to weak signals, the receiver also averages the prefix over a longer time. The noise averages out and the signal stays.
+## Thanks, and licenses
 
-## Credits and license
+This stands on the work of David Rowe, who created RADE with others, and of Peter B Marks and others, who made the C version. Finding and following the signal comes from their code, with changes, and so does the tiny network that keeps the symbols in step. That part is BSD 2-Clause.
 
-RADE is by David Rowe and others, and the C version this builds on is by Peter B Marks and others. Finding and following the signal, and the small network that tells the first symbol of a frame from the second, come from there, with changes; BSD 2-Clause. The notch, the new decoder and its weights are by Pieter Ibelings, N4IP; MIT. The weights file also holds RADE's small frame sync network, unchanged, under its own license.
+The new decoder, its weights and the whistle remover are mine, and MIT: use them as you like.
