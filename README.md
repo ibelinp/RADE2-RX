@@ -92,7 +92,7 @@ flowchart LR
 
 The published receiver does the last part in two steps: one network recovers a description of the speech, and a second one, called FARGAN, turns that into sound. Here a single network does it all.
 
-It's light on the processor: about 2.4% of one core on an Apple M5 Max, and 9 to 11% on GitHub's ordinary Linux and Windows computers. It needs no other software. The price is delay: the voice comes out 86 ms later than from the published receiver.
+It's light on the processor: about 2.4% of one core on an Apple M5 Max, and roughly 10 to 15% on GitHub's ordinary Linux and Windows computers. It needs no other software. The price is delay: the voice comes out 86 ms later than from the published receiver.
 
 ## Why I made this
 
