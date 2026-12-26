@@ -39,6 +39,7 @@ PESQ is a computer's opinion of sound quality. On strong signals it prefers the 
 
 ## What's different?
 
+- **The voice sounds more natural.** Digital voice often has what I call "digital stringiness": a thin, metallic edge on every word. To my ears it's mostly gone here, and to me that is the biggest difference of all. In 45 blind comparisons off the air, I found this receiver more natural 37 times and the published one 6 times.
 - **It hangs on to weak signals.** The published receiver lets go at about -7 dB. This one finds a signal at -12 dB, usually within a few seconds, and holds on to it. How much you can understand down there is another matter: at -8 dB a bit more than half the words get through, at -10 dB about one in four.
 - **It copes with echoes.** HF signals often arrive twice, a few thousandths of a second apart. When two paths take turns being the stronger one, it hops from one to the other and keeps going.
 - **You don't have to tune exactly.** Up to 150 Hz off is fine.
