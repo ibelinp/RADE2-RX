@@ -2,42 +2,65 @@
 
 <p align="center">by Pieter Ibelings, N4IP</p>
 
-[RADE V2](https://github.com/drowe67/radae) sends your voice over HF radio with a neural network, in less than 1 kHz. It's a clever signal, and people are already using it.
+[RADE V2](https://github.com/drowe67/radae) sends your voice over HF radio with a neural network, in less than 1 kHz. It's a clever signal by David Rowe and the FreeDV team, and people are already using it.
 
-**RADE2-RX listens to that same signal, and gets more out of it.** Nobody has to change anything at the transmitting end. If someone is on the air with RADE V2, this receives them.
+**RADE2-RX is an experimental receiver for that same signal.** Nobody has to change anything at the transmitting end. If someone is on the air with RADE V2, this receives them.
 
 > [!NOTE]
-> **Work in progress.** These are the results of the first finished version of the network. A longer training is under way, so the numbers may still change. The receiver, in plain C, and its trained weights will be published here when it is ready.
+> **Work in progress.** The receiver works, in plain C, and is now being tried out on the air. It will be published here, with its trained weights, when it is ready.
 
-## What does it do better?
+## The scores
 
-- **It hangs on to weak signals.** The published receiver lets go at about -7 dB. This one holds on to about -10 dB.
-- **It copes with echoes.** HF signals often arrive twice, a few thousandths of a second apart. With echoes 4 ms apart, a speech recognizer gets 72% of the words wrong with the published receiver, and 17% with this one. When two paths take turns being the stronger one, it hops from one to the other and keeps going.
-- **You don't have to tune exactly.** Up to 150 Hz off is fine. The published receiver needs you within about 30 Hz.
+Both receivers got exactly the same audio. The published receiver is RADE's own, the version of 17 December 2026, the newest there is as I write this. The leader of each row is in bold.
+
+| | Published receiver | This receiver |
+|---|---|---|
+| Words wrong, strong signal (20 dB) | 2.5% | 2.4% |
+| Words wrong at -6 dB | 33% | **24%** |
+| Words wrong at -8 dB | 93% | **44%** |
+| Words wrong, echoes 4 ms apart | 70% | **8%** |
+| Speech lost at -8 dB | 67% | **4%** |
+| Speech lost at -10 dB | 100% | **7%** |
+| Speech lost at -10 dB with fading | 95% | **15%** |
+| Speech lost, a whistle as strong as the signal | 77% | **1%** |
+| Off tune: still fine at | 30 Hz | **150 Hz** |
+| Blind listening, 45 pieces off the air: more natural | 6 | **37** |
+| Blind listening: easier to understand | 8 | **36** |
+| PESQ, strong signal (20 dB) | **2.07** | 1.87 |
+| PESQ at -8 dB | 1.13 | **1.25** |
+| Delay, transmitter included | **80 ms** | 166 ms |
+| False sounds on recorded noise, per minute | **0.1 s** | 1.1 s |
+| Size, weights in the voice networks | **2.2 million** | 4.9 million |
+| Processor, one core of an Apple M5 Max | **1.5%** | 2.4% |
+
+So it's a trade. This receiver keeps going on weak signals, echoes, whistles and stations that are off tune. RADE's own has less delay, is smaller, and is fooled by noise less often.
+
+PESQ is a computer's opinion of sound quality. On strong signals it prefers the published receiver, and in blind tests I preferred this one. Both are in the table, so you can make up your own mind.
+
+## What's different?
+
+- **It hangs on to weak signals.** The published receiver lets go at about -7 dB. This one finds a signal at -12 dB, usually within a few seconds, and holds on to it. How much you can understand down there is another matter: at -8 dB a bit more than half the words get through, at -10 dB about one in four.
+- **It copes with echoes.** HF signals often arrive twice, a few thousandths of a second apart. When two paths take turns being the stronger one, it hops from one to the other and keeps going.
+- **You don't have to tune exactly.** Up to 150 Hz off is fine.
 - **It removes whistles.** A steady carrier on top of the signal is found and taken out.
+- **It minds the neighbors.** A strong SSB station right beside the signal does less harm.
 - **It passes on the callsign.** FreeDV stations send theirs along with the voice, and programs can read it here just as from the published receiver.
 - **It makes the voice itself.** One small neural network goes straight from radio signal to sound.
 
-On a strong, clean signal the two are equally easy to understand.
-
 ## And on the air?
 
-I recorded real RADE V2 signals off the air and compared the two receivers in blind tests, not knowing which was which:
+I recorded real RADE V2 signals and compared the two receivers in blind tests, not knowing which was which. This is every test so far, also the ones that were close:
 
-| | This receiver | Published receiver |
-|---|---|---|
-| Simulated signals, strong to very weak: more natural | **8** | 0 |
-| Simulated signals: easier to understand | **8** | 0 |
-| 60 meters, strong signal: more natural | **8** | 0 |
-| 60 meters: easier to understand | **8** | 0 |
-| 20 meters, weak and fading: more natural | **5** | 2 |
-| 20 meters: easier to understand | **5** | 2 |
+| | This receiver | Published receiver | Can't tell |
+|---|---|---|---|
+| Off the air, 45 pieces: more natural | **37** | 6 | 2 |
+| Off the air: easier to understand | **36** | 8 | 1 |
+| Simulated signals, 16 pieces: more natural | **15** | 1 | 0 |
+| Simulated signals: easier to understand | **15** | 1 | 0 |
 
-On those weak 20 meter signals some pieces were hard to follow on either receiver. An earlier version of this one won there by only 4 to 3 on understanding. The recordings showed why, and that is fixed.
+That's one listener, and I made it, so take it for what it is. The receiver changed along the way, some pieces came back in a later test, and with one I already knew that the published receiver had got little of it. The closest results were on weak, fading 20 meter signals, where some pieces were hard to follow on either receiver.
 
-On the weakest recording, this receiver held the signal for 136 of 151 seconds, and the published one for 95.
-
-That's one listener, and I made it, so take it for what it is.
+Holding on to a signal isn't the same as understanding it. In one recording of a very weak station, this receiver had a lock for 209 seconds in all, and the published one for 113. But of the weak station itself, only about 14 seconds were good enough to follow.
 
 ## What does the signal look like?
 
@@ -61,13 +84,20 @@ flowchart LR
 ```
 
 - **It looks longer before giving up.** Average over two seconds instead of half a second, and a weak signal still stands out of the noise.
+- **It knows that speech changes slowly.** Each piece of the signal looks a lot like the one before it, and noise doesn't. That gives away signals too weak to find any other way.
 - **It reads every symbol twice,** a little early and a little late. An echo usually spoils only one of the two, and the network learns which one to trust.
 - **It remembers.** The network looks back over the last four seconds, which helps it through short fades.
 - **It builds a voice like a voice:** a pitch with its overtones, plus breath.
 
 The published receiver does the last part in two steps: one network recovers a description of the speech, and a second one, called FARGAN, turns that into sound. Here a single network does it all.
 
-It takes about 3% of one processor core on an Apple M5 Max, and needs no other software. The price is delay: the voice comes out about a tenth of a second later.
+It takes about 2.4% of one processor core on an Apple M5 Max, and needs no other software. The price is delay: the voice comes out 86 ms later than from the published receiver.
+
+## Why I made this
+
+Partly to learn how neural networks are trained, and partly to give my Macs something useful to do while I sleep. The voice you hear was trained overnight on a Mac on my desk.
+
+RADE V2 made that possible: it's open, it's on the air every day, and there is always a real station to try the next version on.
 
 ## The goals
 
@@ -78,7 +108,7 @@ It takes about 3% of one processor core on an Apple M5 Max, and needs no other s
 
 ## The measurements
 
-Both receivers got exactly the same audio, from RADE V2's own transmitter over a simulated HF channel.
+The audio for these comes from RADE V2's own transmitter over a simulated HF channel.
 
 "Speech lost" is speech that doesn't come out, or comes out far too quiet. Lower is better.
 
@@ -99,21 +129,22 @@ Where the published receiver shows 24 to 34%, it has locked on in the wrong plac
 
 <br>
 
-A speech recognizer (Whisper small.en) writes down what comes out of each receiver, and that is compared with what it writes down from the original: 24 English sentences, by speakers the network never heard. This is the share of words it gets wrong, so lower is better.
+A speech recognizer (Whisper small.en) writes down what comes out of each receiver, and that is compared with what it writes down from the original: 48 English sentences, by speakers the network never heard. This is the share of words it gets wrong, so lower is better.
 
 | Signal | Published receiver | This receiver | Difference, ± standard error |
 |---|---|---|---|
-| 20 dB | 2.4% | 3.0% | 0.6 ± 0.8 |
-| 0 dB | 8.9% | 7.8% | -1.1 ± 2.1 |
-| -4 dB | 20.9% | 15.6% | -5.2 ± 2.6 |
-| -6 dB | 34.3% | 29.2% | -5.1 ± 2.4 |
-| -8 dB | 94.7% | 53.1% | -41.6 ± 5.5 |
-| 3 dB, fading | 15.5% | 11.8% | -3.7 ± 2.5 |
-| 0 dB, fading | 17.3% | 15.4% | -1.9 ± 3.6 |
-| -3 dB, fading | 36.0% | 33.9% | -2.1 ± 3.6 |
-| 12 dB, echoes 4 ms apart | 72.1% | 16.8% | -55.3 ± 5.0 |
+| 20 dB | 2.5% | 2.4% | -0.1 ± 0.6 |
+| 0 dB | 7.2% | 6.2% | -1.1 ± 1.2 |
+| -4 dB | 17.6% | 16.9% | -0.7 ± 2.4 |
+| -6 dB | 33.0% | 24.1% | -8.9 ± 2.7 |
+| -8 dB | 93.3% | 43.9% | -49.5 ± 3.1 |
+| -10 dB | 99.8% | 75.7% | -24.0 ± 3.2 |
+| 3 dB, fading | 12.8% | 10.4% | -2.5 ± 1.5 |
+| 0 dB, fading | 15.9% | 17.2% | 1.3 ± 1.9 |
+| -3 dB, fading | 32.4% | 27.9% | -4.5 ± 1.8 |
+| 12 dB, echoes 4 ms apart | 70.2% | 7.8% | -62.4 ± 3.0 |
 
-A difference smaller than about twice its error may be chance. Fading is 1 Hz, with two paths 2 ms apart. Measured just before the receiver learned to hop between paths.
+A difference smaller than about twice its error may be chance. Fading is 1 Hz, with two paths 2 ms apart.
 
 </details>
 
@@ -125,6 +156,10 @@ A difference smaller than about twice its error may be chance. Fading is 1 Hz, w
 - Signal to noise is measured in 3 kHz.
 - "Speech lost" counts loud speech that comes out more than 15 dB too quiet, or not at all. It doesn't say how natural it sounds.
 - When a very weak signal disappears for a few seconds, it can babble instead of going quiet. Being worked on.
+- It listens for weaker signals, so noise and other signals fool it more easily: 1.1 seconds of false sound a minute, against 0.1. That is on 9 minutes of noise recorded off the air, played at 13 different frequencies. Most of it comes from one strange transmitter; without that one the two are about equal (0.08 and 0.07).
+- PESQ (wide band) is the average of 24 voices the network never heard. At 0 dB it is 1.68 for the published receiver and 1.64 for this one. Below about -4 dB, and with echoes 4 ms apart (1.17 against 1.51), this one is ahead.
+- Delay is counted from the voice going into the transmitter to the voice handed out by the receiver, with nothing in between.
+- The published receiver's size is its decoder and FARGAN together.
 - A carrier about as strong as the signal, exactly on one of RADE V2's own lines, takes several seconds to find.
 - The network has 4.9 million weights.
 
