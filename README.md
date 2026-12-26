@@ -7,7 +7,7 @@
 **RADE2-RX is an experimental receiver for that same signal.** Nobody has to change anything at the transmitting end. If someone is on the air with RADE V2, this receives them.
 
 > [!NOTE]
-> **Work in progress.** The receiver works, in plain C, and is now being tried out on the air. It will be published here, with its trained weights, when it is ready.
+> **Ready to use, and still improving.** The receiver is totally usable as it is, and I listen to real stations with it. The weights released here are preliminary. I'll keep tweaking them as things improve, and a new version is just a new `voice.bin` file.
 
 ## The scores
 
@@ -165,6 +165,17 @@ A difference smaller than about twice its error may be chance. Fading is 1 Hz, w
 
 </details>
 
+<!--code-->
+## Build and run
+
+```sh
+sh build.sh
+build/rade2_rx -v voice.bin received.wav speech.wav
+```
+
+`received.wav` is the radio's audio: 8 kHz, 16 bit. To use it in a program, see [c/rx2.h](c/rx2.h): a handful of functions.
+
+<!--/code-->
 ## Thanks, and licenses
 
 This stands on the work of David Rowe, who created RADE with others, and of Peter B Marks and others, who made the C version. Finding and following the signal comes from their code, with changes. So do two of their small networks, unchanged: the one that keeps the symbols in step, and the one that reads the callsign.
