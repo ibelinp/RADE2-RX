@@ -7,7 +7,7 @@
 **RADE2-RX is an experimental receiver for that same signal.** Nobody has to change anything at the transmitting end. If someone is on the air with RADE V2, this receives them.
 
 > [!NOTE]
-> **Ready to use, and still improving.** The receiver is totally usable as it is, and I listen to real stations with it. The weights released here are preliminary. I'll keep tweaking them as things improve, and a new version is just a new `voice.bin` file.
+> **Ready to use.** The receiver is totally usable as it is, and I listen to real stations with it. The neural network is finished and will probably stay as it is. The part that finds and follows the signal may still get tweaks when I find something that helps.
 
 ## The scores
 
