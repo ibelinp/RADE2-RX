@@ -125,7 +125,7 @@ static void sound(voice *v, const float *x, float *out) {
     memcpy(out, v->ola, sizeof(float) * HOP); memmove(v->ola, v->ola + HOP, sizeof(float) * (NWIN - HOP)); memset(v->ola + NWIN - HOP, 0, sizeof(float) * HOP);
 }
 
-void voice_frame(voice *v, const float *in, float *out) {
+void   voice_frame(voice *v, const float in[VO_NIN], float out[VO_OUT]) {
     float x[DMAX], u[UP * DMAX];
     mul(&v->inp, in, x);
     for (int i = 0; i < v->n1; i++) { run_recall(&v->rc[i], x, v->d1); run_block(&v->b1[i], x, v->d1); }

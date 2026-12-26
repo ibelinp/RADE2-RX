@@ -10,7 +10,7 @@ static const float *layer(const float *w, int in, int out, int bias, const float
 }
 static float sigm(float x) { return 1.0f / (1.0f + expf(-x)); }
 
-float text_frame(text *t, const float *cells) {
+float text_frame(text *t, const float cells[TX_IN]) {
     enum { N = TX_W1 }; float x[TX_WIDE], a[3 * N], b[3 * N], y[N], o; const float *w = layer(t->w, TX_IN, N, 1, cells, x); int have = N;
     for (int i = 0; i < N; i++) x[i] = tanhf(x[i]);
     for (int k = 0; k < 5; k++) {
