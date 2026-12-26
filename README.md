@@ -176,6 +176,13 @@ build/rade2_rx -v voice.bin received.wav speech.wav
 
 `received.wav` is the radio's audio: 8 kHz, 16 bit. To use it in a program, see [c/rx2.h](c/rx2.h): a handful of functions.
 
+To check that it works on your computer, there is a short test signal, made from a computer's buzz instead of a voice:
+
+```sh
+build/rade2_rx voice.bin test/received.wav out.wav
+python3 test/check.py out.wav test/expected.wav
+```
+
 <!--/code-->
 ## Thanks, and licenses
 

@@ -1,0 +1,19 @@
+name: build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: CC=$(command -v gcc || echo cc) sh build.sh
+      - run: build/rade2_rx -v voice.bin test/received.wav out.wav
+      - run: python3 test/check.py out.wav test/expected.wav || python test/check.py out.wav test/expected.wav

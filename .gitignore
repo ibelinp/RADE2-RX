@@ -1,3 +1,4 @@
 build/
 *.wav
+!test/*.wav
 .DS_Store

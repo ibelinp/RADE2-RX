@@ -184,7 +184,6 @@ int rade_rx_v2_init(rade_rx_v2_state *rx, int bpf_en) {
     rx->bpf_en = bpf_en;
     if (bpf_en) {
         /* B_bpf = 1.2 * carrier_bandwidth, centre = 1500 Hz */
-        float Rs_dash = (float)RADE_FS / RADE_V2_M;  /* 62.5 Hz */
         float w0 = rx->ofdm.w[0];
         float wN = rx->ofdm.w[RADE_V2_NC - 1];
         float bandwidth  = 1.2f * (wN - w0) * (float)RADE_FS / (2.0f * (float)M_PI);
@@ -671,7 +670,6 @@ static int wide_best(const rade_rx_v2_state *rx, int prefer, float by) {
 static void extract_symbol(rade_rx_v2_state *rx) {
     int sym_len = RADE_V2_SYM_LEN;
     int Ncp     = RADE_V2_NCP;
-    int M       = RADE_V2_M;
 
     int delta_hat_rx = (int)rx->delta_hat - Ncp;
     float omega = 2.0f * (float)M_PI * (rx->freq_offset + CARRIER_HZ * rx->wide_k) / (float)RADE_FS;
