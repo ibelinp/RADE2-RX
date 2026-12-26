@@ -189,3 +189,5 @@ python3 test/check.py out.wav test/expected.wav
 This stands on the work of David Rowe, who created RADE with others, and of Peter B Marks and others, who made the C version. Finding and following the signal comes from their code, with changes. So do two of their small networks, unchanged: the one that keeps the symbols in step, and the one that reads the callsign.
 
 The new decoder, its weights and the whistle remover are mine. Everything here, theirs and mine, has the same license: BSD 2-Clause. Use it as you like, and keep our names with it.
+
+The network learned from three open speech collections, all [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): [LibriSpeech](https://www.openslr.org/12) (V. Panayotov and others, 2015), the [CSTR VCTK Corpus](https://datashare.ed.ac.uk/handle/10283/3443) (J. Yamagishi and others, 2019) and [FLEURS](https://huggingface.co/datasets/google/fleurs) (A. Conneau and others, 2022). For training, the recordings were converted to 16 kHz and changed to sound like real stations: other microphones, rooms, speech processors and noise. No recordings of radio amateurs were used.
