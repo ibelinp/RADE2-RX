@@ -154,7 +154,8 @@ A difference smaller than about twice its error may be chance. Fading is 1 Hz, w
 
 <br>
 
-- Signal to noise is measured in 3 kHz.
+- Signal to noise is in 3 kHz. In the simulated tests it is set when the noise is added, not read from a receiver's meter.
+- The SNR a receiver shows (`rx2_snr` here) is RADE's own estimate, and only a rough guide. It reads up to 4 dB high on steady signals, most between 0 and 10 dB, and too low when there are strong echoes: 8 dB for a 20 dB signal with fading and echoes 2 ms apart. Nothing in the receiver depends on it.
 - "Speech lost" counts loud speech that comes out more than 15 dB too quiet, or not at all. It doesn't say how natural it sounds.
 - When a very weak signal disappears for a few seconds, it can babble instead of going quiet. Being worked on.
 - It listens for weaker signals, so noise and other signals fool it more easily: 1.1 seconds of false sound a minute, against 0.1. That is on 9 minutes of noise recorded off the air, played at 13 different frequencies. Most of it comes from one strange transmitter; without that one the two are about equal (0.08 and 0.07).
